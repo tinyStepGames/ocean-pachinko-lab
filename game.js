@@ -269,63 +269,81 @@
    * 外周、液晶脇、ステージ、ヘソ周辺の誘導板。
    */
   const guideSegments = [
-    { x1: 61, y1: 1010, x2: 61, y2: 285 },
-    { x1: 61, y1: 285, x2: 73, y2: 210 },
-    { x1: 73, y1: 210, x2: 105, y2: 150 },
-    { x1: 105, y1: 150, x2: 155, y2: 105 },
-    { x1: 155, y1: 105, x2: 225, y2: 75 },
-    { x1: 225, y1: 75, x2: 305, y2: 58 },
-    { x1: 305, y1: 58, x2: 390, y2: 58 },
+    /*
+     * V4.1 LCD SLOPED ROOF
+     *
+     * 液晶上辺を平らな壁にせず、
+     * 玉を左右のルートへ流す傾斜屋根にします。
+     */
+    { x1: 108, y1: 304, x2: 170, y2: 278 },
+    { x1: 170, y1: 278, x2: 235, y2: 250 },
+    { x1: 235, y1: 250, x2: 300, y2: 224 },
+    { x1: 300, y1: 224, x2: 360, y2: 205 },
 
-    { x1: 390, y1: 58, x2: 475, y2: 72 },
-    { x1: 475, y1: 72, x2: 545, y2: 98 },
-    { x1: 545, y1: 98, x2: 600, y2: 140 },
-    { x1: 600, y1: 140, x2: 635, y2: 190 },
-    { x1: 635, y1: 190, x2: 659, y2: 265 },
-    { x1: 659, y1: 265, x2: 659, y2: 1010 },
+    { x1: 360, y1: 205, x2: 420, y2: 224 },
+    { x1: 420, y1: 224, x2: 485, y2: 250 },
+    { x1: 485, y1: 250, x2: 550, y2: 278 },
+    { x1: 550, y1: 278, x2: 612, y2: 304 },
 
     /*
-     * 液晶左右の玉ルート
+     * 遊技領域の左右。
+     * 発射レールは別状態で処理します。
      */
-    { x1: 105, y1: 245, x2: 105, y2: 500 },
-    { x1: 615, y1: 245, x2: 615, y2: 500 },
-
-    { x1: 105, y1: 500, x2: 135, y2: 565 },
-    { x1: 615, y1: 500, x2: 585, y2: 565 },
+    { x1: 58, y1: 270, x2: 58, y2: 1005 },
+    { x1: 662, y1: 270, x2: 662, y2: 1005 },
 
     /*
-     * 液晶下のステージ
+     * 液晶左右の鎧部分。
      */
-    { x1: 142, y1: 580, x2: 225, y2: 625 },
-    { x1: 225, y1: 625, x2: 282, y2: 648 },
-    { x1: 282, y1: 648, x2: 325, y2: 660 },
+    { x1: 108, y1: 245, x2: 108, y2: 490 },
+    { x1: 612, y1: 245, x2: 612, y2: 490 },
 
-    { x1: 395, y1: 660, x2: 438, y2: 648 },
-    { x1: 438, y1: 648, x2: 495, y2: 625 },
-    { x1: 495, y1: 625, x2: 578, y2: 580 },
+    { x1: 108, y1: 490, x2: 132, y2: 552 },
+    { x1: 612, y1: 490, x2: 588, y2: 552 },
 
     /*
-     * ステージ中央の谷
+     * 液晶下部のステージ。
      */
-    { x1: 325, y1: 660, x2: 360, y2: 668 },
-    { x1: 360, y1: 668, x2: 395, y2: 660 },
+    { x1: 138, y1: 570, x2: 205, y2: 605 },
+    { x1: 205, y1: 605, x2: 270, y2: 628 },
+    { x1: 270, y1: 628, x2: 322, y2: 640 },
+    { x1: 322, y1: 640, x2: 360, y2: 649 },
+
+    { x1: 360, y1: 649, x2: 398, y2: 640 },
+    { x1: 398, y1: 640, x2: 450, y2: 628 },
+    { x1: 450, y1: 628, x2: 515, y2: 605 },
+    { x1: 515, y1: 605, x2: 582, y2: 570 },
 
     /*
-     * ヘソへ寄せる誘導板
+     * 左右のこぼし経路。
      */
-    { x1: 280, y1: 700, x2: 330, y2: 735 },
-    { x1: 440, y1: 700, x2: 390, y2: 735 },
+    { x1: 115, y1: 650, x2: 165, y2: 680 },
+    { x1: 165, y1: 680, x2: 220, y2: 694 },
 
-    { x1: 315, y1: 772, x2: 345, y2: 790 },
-    { x1: 405, y1: 772, x2: 375, y2: 790 },
+    { x1: 605, y1: 650, x2: 555, y2: 680 },
+    { x1: 555, y1: 680, x2: 500, y2: 694 },
 
     /*
-     * 一般入賞口への誘導
+     * 道釘部分。
      */
-    { x1: 88, y1: 790, x2: 125, y2: 815 },
-    { x1: 632, y1: 790, x2: 595, y2: 815 }
+    { x1: 215, y1: 700, x2: 285, y2: 725 },
+    { x1: 285, y1: 725, x2: 330, y2: 742 },
+
+    { x1: 505, y1: 704, x2: 438, y2: 728 },
+    { x1: 438, y1: 728, x2: 390, y2: 744 },
+
+    /*
+     * ヘソ直前のジャンプ釘風誘導。
+     */
+    { x1: 300, y1: 770, x2: 337, y2: 784 },
+    { x1: 420, y1: 770, x2: 383, y2: 784 },
+
+    /*
+     * 一般入賞口付近。
+     */
+    { x1: 75, y1: 805, x2: 105, y2: 825 },
+    { x1: 645, y1: 805, x2: 615, y2: 825 }
   ];
-
   const pegs = createPegs();
 
   class PachinkoBall {
@@ -339,7 +357,6 @@
     ) {
       this.x = x;
       this.y = y;
-
       this.vx = vx;
       this.vy = vy;
 
@@ -347,180 +364,381 @@
       this.alive = true;
       this.age = 0;
 
-      this.inLaunchLane = inLaunchLane;
       this.launchPower = launchPower;
-
-      // 発射レール内での進行度（0～1）
       this.launchProgress = 0;
 
+      /*
+       * rail:
+       *   発射レール内
+       *
+       * release:
+       *   発射口から盤面へ移動中
+       *
+       * playfield:
+       *   通常の物理演算
+       */
+      this.launchState =
+        inLaunchLane ? "rail" : "playfield";
+
+      this.releaseFrames = 0;
       this.usedWarp = false;
+
+      /*
+       * 詰まり検出用。
+       */
+      this.stuckX = x;
+      this.stuckY = y;
+      this.stuckFrames = 0;
     }
 
     update(step) {
       this.age += step;
 
+      const power = clamp(
+        Number(this.launchPower) || 0.65,
+        0.05,
+        1
+      );
+
       /*
-       * 右側の発射レールを上昇。
+       * 左下から左側発射レールを上昇。
+       * この間は通常の衝突判定を行いません。
        */
-      if (this.inLaunchLane) {
+      if (this.launchState === "rail") {
         /*
-         * 発射中は通常の釘・外周レール衝突を行わず、
-         * 発射レールに沿って盤面上部まで誘導する。
+         * 発射レール上の経路を複数の点で定義します。
          *
-         * これにより、右上の外周レールに挟まって
-         * 玉がスタックする現象を防止する。
+         * 曲線パラメーターを途中で切り替える方式ではなく、
+         * 各点の間を実際の距離に基づいて移動するため、
+         * レール途中で急加速しません。
          */
+        const railPoints = [
+          { x: 78, y: 995 },
+          { x: 78, y: 900 },
+          { x: 78, y: 800 },
+          { x: 78, y: 700 },
+          { x: 78, y: 600 },
+          { x: 78, y: 500 },
+          { x: 78, y: 400 },
+          { x: 79, y: 315 },
+          { x: 82, y: 260 },
+          { x: 91, y: 220 },
+          { x: 108, y: 184 },
+          { x: 132, y: 174 }
+        ];
 
-        const power = Math.max(
-          0.05,
-          Math.min(1, Number(this.launchPower) || 0.65)
-        );
+        /*
+         * 強度で速度を変化させます。
+         * 65%の場合は約10px/フレームです。
+         */
+        const railSpeed =
+          7.5 + power * 3.8;
 
-        if (!Number.isFinite(this.launchProgress)) {
-          this.launchProgress = 0;
+        this.launchProgress +=
+          railSpeed * step;
+
+        let remainingDistance =
+          this.launchProgress;
+
+        let reachedEnd = false;
+        let currentX =
+          railPoints[0].x;
+
+        let currentY =
+          railPoints[0].y;
+
+        /*
+         * 進行距離が、どの線分上にあるか調べます。
+         */
+        for (
+          let pointIndex = 0;
+          pointIndex < railPoints.length - 1;
+          pointIndex += 1
+        ) {
+          const startPoint =
+            railPoints[pointIndex];
+
+          const endPoint =
+            railPoints[pointIndex + 1];
+
+          const segmentX =
+            endPoint.x - startPoint.x;
+
+          const segmentY =
+            endPoint.y - startPoint.y;
+
+          const segmentLength =
+            Math.hypot(
+              segmentX,
+              segmentY
+            );
+
+          if (remainingDistance <= segmentLength) {
+            const segmentProgress =
+              segmentLength > 0
+                ? remainingDistance / segmentLength
+                : 0;
+
+            currentX =
+              startPoint.x +
+              segmentX * segmentProgress;
+
+            currentY =
+              startPoint.y +
+              segmentY * segmentProgress;
+
+            break;
+          }
+
+          remainingDistance -=
+            segmentLength;
+
+          currentX =
+            endPoint.x;
+
+          currentY =
+            endPoint.y;
+
+          if (
+            pointIndex ===
+            railPoints.length - 2
+          ) {
+            reachedEnd = true;
+          }
         }
 
-        // 強いほど少し速くレールを通過する
-        this.launchProgress += 0.014 + power * 0.012;
+        this.x = currentX;
+        this.y = currentY;
 
-        const progress = Math.min(1, this.launchProgress);
-
-        if (progress < 0.76) {
-          /*
-           * 第1区間:
-           * 右下から右上へ、発射レール内を直線的に上昇。
-           */
-          const t = progress / 0.76;
-          const eased = 1 - Math.pow(1 - t, 2);
-
-          this.x = 641 + Math.sin(t * Math.PI * 5) * 0.45;
-          this.y = 990 + (225 - 990) * eased;
-        } else {
-          /*
-           * 第2区間:
-           * 右上からカーブし、外周レールより内側へ移動。
-           *
-           * 二次ベジェ曲線
-           * P0 = 右側レール上端
-           * P1 = 発射レールの頂点
-           * P2 = 盤面内の安全な放出口
-           */
-          const t = (progress - 0.76) / 0.24;
-          const u = 1 - t;
-
-          const p0x = 641;
-          const p0y = 225;
-
-          const p1x = 654;
-          const p1y = 112;
-
-          const p2x = 570;
-          const p2y = 165;
-
-          this.x =
-            u * u * p0x +
-            2 * u * t * p1x +
-            t * t * p2x;
-
-          this.y =
-            u * u * p0y +
-            2 * u * t * p1y +
-            t * t * p2y;
-        }
-
-        // レール通過中は速度による移動を停止
+        /*
+         * レール内は通常物理を停止します。
+         */
         this.vx = 0;
         this.vy = 0;
 
-        if (progress >= 1) {
+        if (reachedEnd) {
+          const previousPoint =
+            railPoints[
+              railPoints.length - 2
+            ];
+
+          const lastPoint =
+            railPoints[
+              railPoints.length - 1
+            ];
+
+          const tangentX =
+            lastPoint.x -
+            previousPoint.x;
+
+          const tangentY =
+            lastPoint.y -
+            previousPoint.y;
+
+          const tangentLength =
+            Math.max(
+              0.001,
+              Math.hypot(
+                tangentX,
+                tangentY
+              )
+            );
+
           /*
-           * 盤面内へ放出。
-           * 左方向へ進ませつつ、少しだけ下向きにする。
-           * 上向きにすると外周へ再衝突しやすいため、
-           * vyは正の値（下方向）を使用する。
+           * レール最後の進行方向と同じ速度で放出します。
+           * これにより、放出時の急加速も防止します。
            */
-          this.inLaunchLane = false;
-          this.launchProgress = 1;
+          this.vx =
+            tangentX /
+            tangentLength *
+            railSpeed;
 
-          this.x = 570;
-          this.y = 165;
+          this.vy =
+            tangentY /
+            tangentLength *
+            railSpeed;
 
-          this.vx = -(3.2 + power * 3.6);
-          this.vy = 0.45 + (1 - power) * 0.75;
+          this.x =
+            lastPoint.x;
+
+          this.y =
+            lastPoint.y;
+
+          this.launchState =
+            "release";
+
+          this.releaseFrames = 0;
         }
 
-        /*
-         * 重要:
-         * 発射レール中および放出した瞬間は、
-         * 後続の釘・レール衝突処理を実行しない。
-         */
-        return;
-      }
-
-      this.vy += config.gravity * step;
-
-      this.x += this.vx * step;
-      this.y += this.vy * step;
-
-      this.vx *= Math.pow(0.999, step);
-
-      collideCanvasWalls(this);
-      collideLcd(this);
-
-      for (const peg of pegs) {
-        collideCircle(
-          this,
-          peg.x,
-          peg.y,
-          peg.radius
-        );
-      }
-
-      for (const segment of guideSegments) {
-        collideSegment(this, segment);
-      }
-
-      for (const windmill of windmills) {
-        collideWindmill(this, windmill);
-      }
-
-      processWarpGate(this);
-
-      if (processSidePockets(this)) {
         return;
       }
 
       /*
-       * ヘソ入賞判定
+       * 放出直後は一定時間だけ衝突を無効化します。
        */
-      const dx =
-        this.x - START_GATE.x;
+      if (this.launchState === "release") {
+        this.releaseFrames += step;
 
-      const dy =
-        this.y - START_GATE.y;
+        this.vy +=
+          config.gravity * 0.72 * step;
 
-      const gateDistance =
-        Math.hypot(dx, dy);
+        this.x +=
+          this.vx * step;
+
+        this.y +=
+          this.vy * step;
+
+        this.vx *=
+          Math.pow(0.9985, step);
+
+        if (
+          this.releaseFrames >= 11 ||
+          this.x >= 205
+        ) {
+          this.launchState = "playfield";
+
+          this.stuckX = this.x;
+          this.stuckY = this.y;
+          this.stuckFrames = 0;
+        }
+
+        return;
+      }
+
+      /*
+       * 高速な玉が釘をすり抜けないように
+       * 1フレームを細分化します。
+       */
+      const speed =
+        Math.hypot(this.vx, this.vy);
+
+      const subSteps = clamp(
+        Math.ceil(
+          Math.max(1, speed * step) /
+          (this.radius * 0.55)
+        ),
+        1,
+        8
+      );
+
+      const subStep =
+        step / subSteps;
+
+      for (
+        let subIndex = 0;
+        subIndex < subSteps;
+        subIndex += 1
+      ) {
+        this.vy +=
+          config.gravity * subStep;
+
+        this.x +=
+          this.vx * subStep;
+
+        this.y +=
+          this.vy * subStep;
+
+        this.vx *=
+          Math.pow(0.999, subStep);
+
+        collideCanvasWalls(this);
+        collideLcd(this);
+
+        for (const peg of pegs) {
+          collideCircle(
+            this,
+            peg.x,
+            peg.y,
+            peg.radius
+          );
+        }
+
+        for (const segment of guideSegments) {
+          collideSegment(
+            this,
+            segment
+          );
+        }
+
+        for (const windmill of windmills) {
+          collideWindmill(
+            this,
+            windmill
+          );
+        }
+
+        processWarpGate(this);
+        processSidePockets(this);
+
+        if (!this.alive) {
+          return;
+        }
+
+        const gateDistance =
+          Math.hypot(
+            this.x - START_GATE.x,
+            this.y - START_GATE.y
+          );
+
+        if (
+          gateDistance < START_GATE.radius &&
+          this.vy > 0 &&
+          state.mode === "normal"
+        ) {
+          this.alive = false;
+          state.balls += 1;
+          registerStartEntry();
+          return;
+        }
+      }
+
+      /*
+       * 低速で同じ場所に残った玉を検出します。
+       */
+      const movedDistance =
+        Math.hypot(
+          this.x - this.stuckX,
+          this.y - this.stuckY
+        );
+
+      const currentSpeed =
+        Math.hypot(
+          this.vx,
+          this.vy
+        );
 
       if (
-        gateDistance < START_GATE.radius &&
-        this.vy > 0 &&
-        state.mode === "normal"
+        movedDistance < 2.2 &&
+        currentSpeed < 0.5
       ) {
-        this.alive = false;
-
-        /*
-         * ヘソ賞球の簡易再現。
-         */
-        state.balls += 1;
-
-        registerStartEntry();
-        return;
+        this.stuckFrames += step;
+      }
+      else {
+        this.stuckFrames = 0;
+        this.stuckX = this.x;
+        this.stuckY = this.y;
       }
 
       /*
-       * 画面下部のアウト穴。
+       * 約1.5秒停止した場合に弱く押し出します。
        */
+      if (this.stuckFrames > 90) {
+        this.vx +=
+          (Math.random() - 0.5) * 1.2;
+
+        this.vy =
+          Math.max(this.vy, 1.25);
+
+        this.x +=
+          Math.random() < 0.5
+            ? -0.35
+            : 0.35;
+
+        this.stuckFrames = 0;
+        this.stuckX = this.x;
+        this.stuckY = this.y;
+      }
+
       if (
         this.y > H + 50 ||
         this.x < -50 ||
@@ -542,9 +760,20 @@
           this.radius
         );
 
-      gradient.addColorStop(0, "#ffffff");
-      gradient.addColorStop(0.35, "#dce7f3");
-      gradient.addColorStop(1, "#657282");
+      gradient.addColorStop(
+        0,
+        "#ffffff"
+      );
+
+      gradient.addColorStop(
+        0.35,
+        "#dce7f3"
+      );
+
+      gradient.addColorStop(
+        1,
+        "#657282"
+      );
 
       ctx.beginPath();
 
@@ -564,9 +793,22 @@
 
       ctx.lineWidth = 1;
       ctx.stroke();
+
+      if (
+        config.showDebug &&
+        this.launchState !== "playfield"
+      ) {
+        ctx.fillStyle = "#ffdf62";
+        ctx.font = "11px sans-serif";
+
+        ctx.fillText(
+          this.launchState,
+          this.x + 10,
+          this.y
+        );
+      }
     }
   }
-
   function clamp(value, minimum, maximum) {
     return Math.min(
       maximum,
@@ -812,7 +1054,11 @@
   function createPegs() {
     const result = [];
 
-    function addPeg(x, y, radius = 5) {
+    function addPeg(
+      x,
+      y,
+      radius = 5
+    ) {
       result.push({
         x,
         y,
@@ -821,204 +1067,236 @@
     }
 
     /*
-     * 天井の円弧に沿った釘。
+     * 天釘。
+     * 左上の発射口付近には空間を残します。
      */
-    const topArcPegs = [
-      [105, 205],
-      [125, 158],
-      [165, 120],
-      [215, 94],
-      [275, 78],
-      [335, 72],
-      [395, 73],
-      [455, 82],
-      [515, 102],
-      [560, 130],
-      [598, 170],
-      [622, 215]
+    const topPegs = [
+      [205, 162, 6],
+      [248, 140, 6],
+      [294, 126, 6],
+      [342, 121, 6],
+      [390, 124, 6],
+      [438, 136, 6],
+      [484, 154, 6],
+      [528, 178, 6],
+      [566, 205, 6]
     ];
 
-    for (const [x, y] of topArcPegs) {
-      addPeg(x, y, 6);
-    }
-
-    /*
-     * 液晶左側の釘。
-     */
-    const leftSidePegs = [
-      [88, 270],
-      [104, 315],
-      [91, 360],
-      [108, 405],
-      [92, 450],
-      [112, 490],
-      [82, 545],
-      [118, 560]
+    const upperScatter = [
+      [174, 205],
+      [226, 198],
+      [278, 186],
+      [330, 179],
+      [380, 181],
+      [430, 189],
+      [478, 202],
+      [520, 220]
     ];
 
-    const rightSidePegs =
-      leftSidePegs.map(
-        ([x, y]) => [720 - x, y]
-      );
-
-    for (const [x, y] of leftSidePegs) {
-      addPeg(x, y);
-    }
-
-    for (const [x, y] of rightSidePegs) {
-      addPeg(x, y);
-    }
-
     /*
-     * 液晶下の屋根釘。
+     * 液晶左側。
      */
-    const roofPegs = [
-      [150, 570],
-      [185, 588],
-      [220, 603],
-      [258, 618],
-      [300, 628],
-      [335, 634],
-      [385, 634],
-      [420, 628],
-      [462, 618],
-      [500, 603],
-      [535, 588],
-      [570, 570]
+    const leftRoute = [
+      [87, 270],
+      [101, 302],
+      [88, 338],
+      [104, 374],
+      [90, 410],
+      [106, 446],
+      [89, 480],
+      [118, 505],
+      [84, 545],
+      [122, 560]
     ];
 
-    for (const [x, y] of roofPegs) {
-      addPeg(x, y);
-    }
-
     /*
-     * 下部の釘。
-     * 均一格子ではなく、複数の抜け道を作ります。
+     * 液晶右側。
      */
-    const lowerRows = [
-      {
-        y: 680,
-        xs: [
-          105, 165, 225, 275,
-          445, 495, 555, 615
-        ]
-      },
-      {
-        y: 720,
-        xs: [
-          125, 190, 248, 302,
-          418, 472, 530, 595
-        ]
-      },
-      {
-        y: 760,
-        xs: [
-          92, 150, 210, 270,
-          450, 510, 570, 628
-        ]
-      },
-      {
-        y: 800,
-        xs: [
-          130, 185, 245, 300,
-          420, 475, 535, 590
-        ]
-      },
-      {
-        y: 840,
-        xs: [
-          82, 165, 225, 285,
-          435, 495, 555, 638
-        ]
-      },
-      {
-        y: 880,
-        xs: [
-          135, 195, 255, 315,
-          405, 465, 525, 585
-        ]
-      },
-      {
-        y: 920,
-        xs: [
-          95, 155, 218, 278,
-          342, 378, 442, 505,
-          565, 625
-        ]
-      },
-      {
-        y: 960,
-        xs: [
-          125, 185, 245, 305,
-          360, 415, 475, 535,
-          595
-        ]
-      }
+    const rightRoute = [
+      [630, 274],
+      [616, 311],
+      [635, 348],
+      [614, 386],
+      [630, 424],
+      [610, 462],
+      [632, 500],
+      [600, 532],
+      [638, 557]
     ];
 
-    for (const row of lowerRows) {
-      for (const x of row.xs) {
-        const nearStart =
-          Math.hypot(
-            x - START_GATE.x,
-            row.y - START_GATE.y
-          ) < 52;
-
-        const nearSidePocket =
-          SIDE_POCKETS.some(
-            pocket =>
-              Math.hypot(
-                x - pocket.x,
-                row.y - pocket.y
-              ) < 42
-          );
-
-        if (
-          !nearStart &&
-          !nearSidePocket
-        ) {
-          addPeg(x, row.y);
-        }
-      }
-    }
+    /*
+     * ステージ上部。
+     */
+    const stageRoof = [
+      [145, 570],
+      [180, 588],
+      [218, 603],
+      [258, 616],
+      [300, 626],
+      [336, 632],
+      [383, 631],
+      [422, 624],
+      [462, 614],
+      [503, 601],
+      [540, 583],
+      [576, 564]
+    ];
 
     /*
-     * ヘソへ寄せる命釘風の配置。
+     * 左寄り釘。
+     */
+    const leftYori = [
+      [93, 625],
+      [121, 643],
+      [151, 660],
+      [183, 676],
+      [214, 686],
+      [126, 702],
+      [169, 716],
+      [218, 723],
+      [255, 733]
+    ];
+
+    /*
+     * 右寄り釘。
+     */
+    const rightYori = [
+      [626, 620],
+      [596, 642],
+      [565, 657],
+      [535, 677],
+      [504, 691],
+      [588, 703],
+      [548, 718],
+      [501, 727],
+      [462, 737]
+    ];
+
+    /*
+     * 道釘。
+     */
+    const roadPegs = [
+      [235, 752],
+      [274, 759],
+      [309, 766],
+      [341, 772],
+
+      [485, 754],
+      [447, 761],
+      [412, 770],
+      [380, 776],
+
+      [260, 800],
+      [300, 812],
+      [420, 808],
+      [463, 798]
+    ];
+
+    /*
+     * ヘソ周辺。
      */
     const startPegs = [
-      [320, 700],
-      [400, 700],
-      [332, 720],
-      [388, 720],
-      [338, 740],
-      [382, 740],
-      [333, 770],
-      [387, 770],
-      [320, 798],
-      [400, 798]
+      [326, 732, 5],
+      [394, 732, 5],
+
+      [338, 754, 5],
+      [382, 754, 5],
+
+      [341, 781, 5],
+      [379, 781, 5],
+
+      [326, 806, 5],
+      [394, 806, 5]
     ];
 
-    for (const [x, y] of startPegs) {
-      addPeg(x, y);
+    /*
+     * 下部の非対称配置。
+     */
+    const lowerPegs = [
+      [80, 770],
+      [120, 775],
+      [163, 782],
+      [205, 792],
+
+      [515, 790],
+      [558, 781],
+      [600, 774],
+      [640, 768],
+
+      [145, 830],
+      [195, 842],
+      [247, 850],
+      [300, 862],
+
+      [420, 858],
+      [474, 848],
+      [525, 838],
+      [575, 826],
+
+      [92, 884],
+      [151, 897],
+      [214, 907],
+      [276, 919],
+
+      [444, 918],
+      [506, 906],
+      [568, 894],
+      [630, 882],
+
+      [128, 944],
+      [198, 954],
+      [270, 962],
+      [336, 970],
+      [386, 970],
+      [454, 960],
+      [524, 950],
+      [592, 940]
+    ];
+
+    const groups = [
+      topPegs,
+      upperScatter,
+      leftRoute,
+      rightRoute,
+      stageRoof,
+      leftYori,
+      rightYori,
+      roadPegs,
+      startPegs,
+      lowerPegs
+    ];
+
+    for (const group of groups) {
+      for (const item of group) {
+        addPeg(
+          item[0],
+          item[1],
+          item[2] || 5
+        );
+      }
     }
 
     /*
-     * 一般入賞口周辺。
+     * 左右一般入賞口周辺。
      */
     const pocketPegs = [
-      [76, 800],
-      [96, 815],
-      [128, 815],
-      [148, 800],
+      [77, 812],
+      [100, 824],
+      [124, 824],
+      [147, 810],
 
-      [572, 800],
-      [592, 815],
-      [624, 815],
-      [644, 800]
+      [573, 810],
+      [596, 824],
+      [620, 824],
+      [643, 812]
     ];
 
-    for (const [x, y] of pocketPegs) {
-      addPeg(x, y);
+    for (const item of pocketPegs) {
+      addPeg(
+        item[0],
+        item[1],
+        5
+      );
     }
 
     return result;
@@ -1032,7 +1310,7 @@
       662 - ball.radius;
 
     const top =
-      55 + ball.radius;
+      52 + ball.radius;
 
     if (ball.x < left) {
       ball.x = left;
@@ -1161,19 +1439,27 @@
   }
 
   function collideLcd(ball) {
-    const margin = ball.radius;
-
+    /*
+     * 上部はguideSegmentsの傾斜屋根で処理します。
+     * 液晶本体の当たり判定は、屋根より下から開始します。
+     */
     const left =
-      LCD.x - margin;
+      LCD.x - ball.radius;
 
     const right =
-      LCD.x + LCD.width + margin;
+      LCD.x +
+      LCD.width +
+      ball.radius;
 
     const top =
-      LCD.y - margin;
+      LCD.y +
+      80 -
+      ball.radius;
 
     const bottom =
-      LCD.y + LCD.height + margin;
+      LCD.y +
+      LCD.height +
+      ball.radius;
 
     if (
       ball.x <= left ||
@@ -1184,62 +1470,98 @@
       return;
     }
 
-    const distances = [
-      {
-        side: "left",
-        value: Math.abs(ball.x - left)
-      },
-      {
-        side: "right",
-        value: Math.abs(right - ball.x)
-      },
-      {
-        side: "top",
-        value: Math.abs(ball.y - top)
-      },
-      {
-        side: "bottom",
-        value: Math.abs(bottom - ball.y)
-      }
-    ];
+    const distanceToLeft =
+      Math.abs(ball.x - left);
 
-    distances.sort(
-      (a, b) => a.value - b.value
-    );
+    const distanceToRight =
+      Math.abs(right - ball.x);
 
-    switch (distances[0].side) {
-      case "left":
-        ball.x = left;
+    const distanceToTop =
+      Math.abs(ball.y - top);
 
-        ball.vx =
-          -Math.abs(ball.vx) *
-          config.restitution;
-        break;
+    const distanceToBottom =
+      Math.abs(bottom - ball.y);
 
-      case "right":
-        ball.x = right;
+    const minimumDistance =
+      Math.min(
+        distanceToLeft,
+        distanceToRight,
+        distanceToTop,
+        distanceToBottom
+      );
 
-        ball.vx =
+    if (minimumDistance === distanceToLeft) {
+      ball.x = left;
+
+      ball.vx =
+        -Math.max(
+          1.2,
           Math.abs(ball.vx) *
-          config.restitution;
-        break;
+          config.restitution
+        );
 
-      case "top":
-        ball.y = top;
-
-        ball.vy =
-          -Math.abs(ball.vy) *
-          config.restitution;
-        break;
-
-      case "bottom":
-        ball.y = bottom;
-
-        ball.vy =
-          Math.abs(ball.vy) *
-          config.restitution;
-        break;
+      return;
     }
+
+    if (minimumDistance === distanceToRight) {
+      ball.x = right;
+
+      ball.vx =
+        Math.max(
+          1.2,
+          Math.abs(ball.vx) *
+          config.restitution
+        );
+
+      return;
+    }
+
+    if (minimumDistance === distanceToBottom) {
+      ball.y = bottom;
+
+      ball.vy =
+        Math.max(
+          0.8,
+          Math.abs(ball.vy) *
+          config.restitution
+        );
+
+      return;
+    }
+
+    /*
+     * 万一、傾斜屋根を抜けて液晶上部へ入った場合です。
+     *
+     * 上方向へ跳ね返すと液晶上で往復し続けるため、
+     * 中央位置に応じて左右どちらかへ流します。
+     */
+    ball.y = top;
+
+    const lcdCenterX =
+      LCD.x +
+      LCD.width / 2;
+
+    const direction =
+      ball.x < lcdCenterX
+        ? -1
+        : 1;
+
+    ball.vx =
+      direction *
+      Math.max(
+        2.6,
+        Math.abs(ball.vx) * 0.75
+      );
+
+    /*
+     * 上へ跳ね返さず、ごく弱い下向き速度を維持します。
+     * 横へ滑ったあと、液晶の左右から自然に落下します。
+     */
+    ball.vy =
+      Math.max(
+        0.35,
+        ball.vy * 0.18
+      );
   }
 
   function collideWindmill(ball, windmill) {
@@ -1397,8 +1719,8 @@
 
     state.physicalBalls.push(
       new PachinkoBall(
-        641,
-        990,
+        78,
+        995,
         0,
         0,
         true,
@@ -3293,99 +3615,142 @@
   function drawLaunchChannel() {
     ctx.save();
 
-    ctx.strokeStyle =
-      "rgba(190,238,255,0.78)";
-
-    ctx.lineWidth = 4;
-    ctx.lineCap = "round";
-
-    ctx.beginPath();
-    ctx.moveTo(626, 1015);
-    ctx.lineTo(626, 205);
-
-    ctx.bezierCurveTo(
-      618,
-      145,
-      575,
-      102,
-      510,
-      78
-    );
-
-    ctx.stroke();
-
-    ctx.strokeStyle =
-      "rgba(87,188,255,0.5)";
-
-    ctx.lineWidth = 2;
-
-    ctx.beginPath();
-    ctx.moveTo(660, 1015);
-    ctx.lineTo(660, 260);
-
-    ctx.bezierCurveTo(
-      655,
-      165,
-      595,
-      92,
-      505,
-      62
-    );
-
-    ctx.stroke();
-
-    const gradient =
-      ctx.createRadialGradient(
-        641,
-        995,
-        2,
-        641,
-        995,
-        22
+    const railGradient =
+      ctx.createLinearGradient(
+        58,
+        0,
+        105,
+        0
       );
 
-    gradient.addColorStop(
+    railGradient.addColorStop(
+      0,
+      "rgba(130,220,255,0.18)"
+    );
+
+    railGradient.addColorStop(
+      0.5,
+      "rgba(225,248,255,0.95)"
+    );
+
+    railGradient.addColorStop(
+      1,
+      "rgba(70,165,255,0.28)"
+    );
+
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    /*
+     * 外側レール。
+     */
+    ctx.strokeStyle =
+      railGradient;
+
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.moveTo(64, 1002);
+    ctx.lineTo(64, 315);
+
+    ctx.quadraticCurveTo(
+      64,
+      222,
+      124,
+      154
+    );
+
+    ctx.stroke();
+
+    /*
+     * 内側レール。
+     */
+    ctx.strokeStyle =
+      "rgba(105,205,255,0.76)";
+
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+    ctx.moveTo(92, 1002);
+    ctx.lineTo(92, 315);
+
+    ctx.quadraticCurveTo(
+      93,
+      236,
+      143,
+      184
+    );
+
+    ctx.stroke();
+
+    /*
+     * 発射装置。
+     */
+    const launcherGradient =
+      ctx.createRadialGradient(
+        78,
+        989,
+        3,
+        78,
+        989,
+        18
+      );
+
+    launcherGradient.addColorStop(
       0,
       "#ffffff"
     );
 
-    gradient.addColorStop(
+    launcherGradient.addColorStop(
       0.35,
-      "#64ddff"
+      "#83ecff"
     );
 
-    gradient.addColorStop(
+    launcherGradient.addColorStop(
       1,
-      "#102c66"
+      "#176cb3"
     );
 
     ctx.beginPath();
 
     ctx.arc(
-      641,
-      995,
-      18,
+      78,
+      989,
+      17,
       0,
       Math.PI * 2
     );
 
-    ctx.fillStyle = gradient;
+    ctx.fillStyle =
+      launcherGradient;
+
     ctx.fill();
 
-    ctx.strokeStyle = "#cbf5ff";
+    ctx.strokeStyle =
+      "rgba(220,250,255,0.95)";
+
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 9px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+    /*
+     * 発射口の方向表示。
+     */
+    ctx.strokeStyle =
+      "rgba(255,220,95,0.78)";
 
-    ctx.fillText(
-      "発射",
-      641,
-      995
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(128, 176);
+
+    ctx.quadraticCurveTo(
+      158,
+      160,
+      190,
+      165
     );
+
+    ctx.stroke();
 
     ctx.restore();
   }
