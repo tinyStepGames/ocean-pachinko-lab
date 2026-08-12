@@ -1,0 +1,463 @@
+:root {
+  color-scheme: dark;
+
+  --background: #050915;
+  --panel: rgba(15, 24, 48, 0.92);
+  --panel-light: rgba(28, 42, 75, 0.9);
+  --border: rgba(132, 190, 255, 0.35);
+  --text: #f4f8ff;
+  --muted: #aebbd1;
+  --cyan: #4ee8ff;
+  --blue: #4c80ff;
+  --gold: #ffdc68;
+  --red: #ff4f75;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--text);
+  font-family:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Yu Gothic UI", "Meiryo", sans-serif;
+  background:
+    radial-gradient(circle at 50% 0%, #172c58 0%, transparent 45%),
+    linear-gradient(180deg, #050915, #02040a);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  min-height: 42px;
+  padding: 8px 14px;
+  color: var(--text);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #29436f, #14233f);
+}
+
+button:hover {
+  filter: brightness(1.15);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.app {
+  width: min(1380px, 100%);
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.topbar,
+.status-panel,
+.game-layout {
+  width: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.machine-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.machine-title strong {
+  font-size: clamp(18px, 3vw, 30px);
+}
+
+.small {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+
+.status-panel {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(100px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.status-item {
+  padding: 10px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.status-item span {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-item strong {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 720px) minmax(260px, 1fr);
+  align-items: start;
+  justify-content: center;
+  gap: 14px;
+}
+
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid rgba(90, 208, 255, 0.5);
+  border-radius: 18px;
+  box-shadow:
+    0 0 30px rgba(50, 140, 255, 0.2),
+    inset 0 0 24px rgba(80, 180, 255, 0.18);
+  background: #050817;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.message-overlay {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  display: flex;
+  width: min(80%, 500px);
+  padding: 20px;
+  text-align: center;
+  pointer-events: none;
+  border: 2px solid var(--gold);
+  border-radius: 16px;
+  background: rgba(4, 8, 20, 0.93);
+  box-shadow: 0 0 40px rgba(255, 220, 104, 0.5);
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+}
+
+.message-overlay strong {
+  color: var(--gold);
+  font-size: clamp(24px, 5vw, 44px);
+}
+
+.message-overlay span {
+  margin-top: 8px;
+}
+
+.hidden {
+  display: none;
+}
+
+.control-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.control-card {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.control-card h2 {
+  margin: 0 0 12px;
+  color: var(--cyan);
+  font-size: 16px;
+}
+
+.control-card label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.control-card input[type="range"] {
+  width: 100%;
+}
+
+.launch-button,
+.push-button,
+.danger-button {
+  width: 100%;
+  min-height: 62px;
+  margin-top: 10px;
+  font-weight: 800;
+}
+
+.launch-button {
+  color: #06101a;
+  background: linear-gradient(180deg, #72f6ff, #2ea4dc);
+}
+
+.push-button {
+  border: 3px solid #e9f8ff;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 25%, #ffffff, #74bfff 25%, #2043a0 70%);
+  box-shadow: 0 0 20px rgba(70, 180, 255, 0.55);
+}
+
+.danger-button {
+  background: linear-gradient(180deg, #ff557b, #9b1838);
+}
+
+.secondary-button {
+  background: linear-gradient(180deg, #344765, #172239);
+}
+
+.wide {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.help,
+.field-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.log-card {
+  min-height: 180px;
+}
+
+.game-log {
+  max-height: 210px;
+  overflow: auto;
+  color: #dbe8ff;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.game-log div {
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+dialog {
+  width: min(980px, calc(100% - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 0;
+  overflow: auto;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #0b1224;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+#settingsForm {
+  padding: 18px;
+}
+
+.dialog-header,
+.dialog-footer,
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dialog-header {
+  justify-content: space-between;
+}
+
+.dialog-header h2 {
+  margin: 3px 0 12px;
+}
+
+.icon-button {
+  width: 42px;
+  padding: 0;
+  font-size: 24px;
+}
+
+.preset-row {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+fieldset {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(20, 31, 56, 0.7);
+}
+
+legend {
+  padding: 0 7px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+fieldset label {
+  display: grid;
+  grid-template-columns: 1fr 130px;
+  align-items: center;
+  gap: 10px;
+}
+
+input[type="number"] {
+  width: 100%;
+  padding: 8px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #080e1d;
+}
+
+.checkbox-label {
+  grid-template-columns: auto 1fr;
+  justify-content: start;
+}
+
+.asset-information {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: rgba(24, 40, 70, 0.45);
+}
+
+.asset-information h3,
+.asset-information p {
+  margin: 0;
+}
+
+.asset-information p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.dialog-footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.primary-button {
+  color: #071018;
+  font-weight: 800;
+  background: linear-gradient(180deg, #74f7ff, #35aee0);
+}
+
+.file-button {
+  display: inline-flex;
+  min-height: 42px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  align-items: center;
+  background: linear-gradient(180deg, #29436f, #14233f);
+}
+
+.file-button input {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .status-panel {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .control-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .app {
+    padding: 8px;
+  }
+
+  .status-panel,
+  .control-panel,
+  .settings-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  fieldset label {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+/* ============================================================
+   REALISM-V2-SENBARE
+   先バレ時のPUSHボタン発光
+   ============================================================ */
+
+.push-button.sen-bare-active {
+  color: white;
+  border-color: #fff0f3;
+  background:
+    radial-gradient(
+      circle at 35% 25%,
+      #ffffff 0%,
+      #ff98a9 18%,
+      #ff183f 48%,
+      #720016 100%
+    );
+  box-shadow:
+    0 0 18px rgba(255, 20, 60, 1),
+    0 0 42px rgba(255, 20, 60, 0.85),
+    0 0 78px rgba(255, 20, 60, 0.55);
+  animation: sen-bare-pulse 0.18s infinite alternate;
+}
+
+@keyframes sen-bare-pulse {
+  from {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+
+  to {
+    transform: scale(1.035);
+    filter: brightness(1.35);
+  }
+}

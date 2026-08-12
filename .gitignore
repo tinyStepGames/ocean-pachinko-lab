@@ -1,0 +1,18 @@
+# PowerShellや手動で作成したバックアップ
+backup-*/
+*.backup-*
+*.backup
+*.bak
+*.tmp
+
+# 開発環境
+.vscode/
+.idea/
+node_modules/
+
+# OS生成ファイル
+.DS_Store
+Thumbs.db
+
+# 公開したくない画像・音声・動画
+assets/private/
