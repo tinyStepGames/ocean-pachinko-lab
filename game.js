@@ -3,6 +3,8 @@
 /* REAL_MACHINE_STRUCTURE_V5_20260814 */
 /* ENTRY_BALANCE_V5_1_20260814 */
 /* LAUNCH_CLEARANCE_V5_2_20260814 */
+/* LAUNCH_DISTRIBUTION_V5_3D_20260814 */
+/* REAL_MACHINE_NAILS_V5_4_20260814 */
 
 (() => {
   const STORAGE_KEY = "pachinko-simulator-config-v1";
@@ -51,6 +53,120 @@
 
   const W = canvas.width;
   const H = canvas.height;
+
+  /*
+   * 発射数とSTART率の物理計測。
+   * パネルをクリックするとリセットします。
+   */
+  const physicsStats = {
+    launched: 0,
+    baselineSpins: 0
+  };
+
+  function readPhysicsSpinCount() {
+    const text =
+      totalSpinDisplay && totalSpinDisplay.textContent
+        ? totalSpinDisplay.textContent
+        : "0";
+
+    const values = String(text).match(/[0-9]+/g);
+
+    if (!values) {
+      return 0;
+    }
+
+    return Number(values.join("")) || 0;
+  }
+
+  physicsStats.baselineSpins =
+    readPhysicsSpinCount();
+
+  const physicsStatsPanel =
+    document.createElement("div");
+
+  physicsStatsPanel.id = "physicsStatsPanel";
+  physicsStatsPanel.title =
+    "クリックで物理計測値をリセット";
+
+  Object.assign(
+    physicsStatsPanel.style,
+    {
+      position: "fixed",
+      right: "12px",
+      bottom: "12px",
+      zIndex: "99999",
+      minWidth: "190px",
+      padding: "10px 12px",
+      border:
+        "1px solid rgba(120, 220, 255, 0.8)",
+      borderRadius: "8px",
+      background:
+        "rgba(0, 18, 38, 0.88)",
+      color: "#e8fbff",
+      fontFamily: "monospace",
+      fontSize: "13px",
+      lineHeight: "1.55",
+      whiteSpace: "pre-line",
+      cursor: "pointer",
+      userSelect: "none",
+      boxShadow:
+        "0 3px 14px rgba(0, 0, 0, 0.45)"
+    }
+  );
+
+  document.body.appendChild(
+    physicsStatsPanel
+  );
+
+  function updatePhysicsStatsPanel() {
+    const currentSpins =
+      readPhysicsSpinCount();
+
+    const started = Math.max(
+      0,
+      currentSpins -
+        physicsStats.baselineSpins
+    );
+
+    const rate =
+      physicsStats.launched > 0
+        ? started /
+          physicsStats.launched *
+          100
+        : 0;
+
+    physicsStatsPanel.textContent =
+      "物理計測 V5.3d\\n" +
+      "発射数: " +
+      physicsStats.launched +
+      "\\n" +
+      "回転開始: " +
+      started +
+      "\\n" +
+      "START率: " +
+      rate.toFixed(2) +
+      "%\\n" +
+      "クリックでリセット";
+  }
+
+  physicsStatsPanel.addEventListener(
+    "click",
+    () => {
+      physicsStats.launched = 0;
+      physicsStats.baselineSpins =
+        readPhysicsSpinCount();
+
+      updatePhysicsStatsPanel();
+    }
+  );
+
+  updatePhysicsStatsPanel();
+
+  setInterval(
+    updatePhysicsStatsPanel,
+    250
+  );
+
 
   const FALLBACK_CONFIG = {
     normalDenominator: 199,
@@ -116,8 +232,8 @@
 
   const START_GATE = {
     x: 360,
-    y: 752,
-    radius: 23
+    y: 811,
+    radius: 10.5
   };
 
   const WARP_GATE = {
@@ -145,9 +261,9 @@
 
   const windmills = [
     {
-      x: 162,
-      y: 610,
-      radius: 29,
+      x: 163,
+      y: 611,
+      radius: 24,
       direction: 1
     }
   ];
@@ -340,6 +456,19 @@
 
       this.inLaunchLane = inLaunchLane;
       this.launchPower = launchPower;
+      /*
+       * 発射装置・玉・レールの僅かな差を再現します。
+       */
+      this.launchVariationX =
+        (Math.random() - 0.5) * 0.70;
+
+      this.launchVariationY =
+        (Math.random() - 0.5) * 0.24;
+
+      this.launchOffsetY =
+        (Math.random() - 0.5) * 2.4;
+
+      physicsStats.launched += 1;
 
       // 発射レール内での進行度（0～1）
       this.launchProgress = 0;
@@ -453,7 +582,7 @@
            */
           this.inLaunchLane = false;
           this.x = 172;
-          this.y = 128;
+          this.y = (128) + this.launchOffsetY;
 
           /*
            * 発射強度を水平飛距離へ明確に反映します。
@@ -463,14 +592,18 @@
            * power 1.00: vx 約11.20
            */
           this.vx =
-            4.2 + power * 7.0;
+            4.6 +
+            power * 5.4 +
+            this.launchVariationX;
 
           /*
            * 少し上向きに放出します。
            * 強打ちほど上向き成分もわずかに増えます。
            */
           this.vy =
-            -0.75 - power * 0.65;
+            -0.82 -
+            power * 0.34 +
+            this.launchVariationY;
         }
 
         return;
@@ -487,6 +620,10 @@
       collideLcd(this);
 
       for (const peg of pegs) {
+        if (peg.collision === false) {
+          continue;
+        }
+
         collideCircle(
           this,
           peg.x,
@@ -831,263 +968,328 @@
   function createPegs() {
     const result = [];
 
-    function addPeg(x, y, radius = 5) {
+    function addPeg(
+      x,
+      y,
+      radius = 3.3,
+      group = "scatter",
+      drawRadius = 3.7,
+      collision = true
+    ) {
+      /*
+       * 座標から一定の描画角度を作ります。
+       * 毎フレーム変わらないため、釘が揺れて見えません。
+       */
+      const angleSeed =
+        ((Math.round(x) * 7 + Math.round(y) * 11) % 13) -
+        6;
+
       result.push({
         x,
         y,
-        radius
+        radius,
+        drawRadius,
+        group,
+        collision,
+        angle: angleSeed * 0.018
       });
     }
 
-    /*
-     * 上部の天釘。
-     * 左から入った玉を左通常ルート中心へ散らします。
-     */
-    const topPegs = [
-      /*
-       * 発射口から最初の天釘まで空間を設けます。
-       * 出口は(172,128)で、最初の釘はx=230以降です。
-       */
-      [230, 91, 6],
-      [280, 76, 6],
-      [332, 69, 6],
-      [386, 70, 6],
-      [440, 80, 6],
-      [492, 97, 6],
-      [536, 120, 6],
-      [570, 150, 6],
-
-      /*
-       * 中段の天釘。
-       * 完全な格子にせず、飛距離に応じて
-       * 最初に当たる位置が変わる配置です。
-       */
-      [238, 151, 5],
-      [292, 132, 5],
-      [348, 123, 5],
-      [406, 126, 5],
-      [462, 141, 5],
-      [512, 164, 5],
-
-      /*
-       * 下段の散らし釘。
-       * 左側通常ルートへ落ちる玉と、
-       * 中央寄りまで進む玉を分けます。
-       */
-      [216, 190, 5],
-      [270, 174, 5],
-      [326, 166, 5],
-      [384, 168, 5],
-      [442, 181, 5],
-      [496, 201, 5]
-    ];
-
-    for (const [x, y, radius] of topPegs) {
-      addPeg(x, y, radius);
+    function addGroup(
+      entries,
+      group,
+      defaultRadius = 3.3,
+      defaultDrawRadius = 3.7
+    ) {
+      for (const entry of entries) {
+        addPeg(
+          entry[0],
+          entry[1],
+          entry[2] ?? defaultRadius,
+          group,
+          entry[3] ?? defaultDrawRadius,
+          entry[4] ?? true
+        );
+      }
     }
 
     /*
-     * 左側の通常ルート。
-     * 鎧釘、ワープ周辺、風車上の寄りを非対称に配置します。
+     * 天釘・上部バラ釘。
+     *
+     * 外周に沿った連続壁にはせず、発射強度によって
+     * 最初に接触する釘が変わる千鳥配置にします。
      */
-    const leftRoutePegs = [
-      [105, 250],
-      [145, 265],
-      [94, 300],
-      [151, 320],
-      [106, 350],
-      [158, 377],
-      [96, 408],
-      [151, 438],
-      [103, 470],
-      [154, 492],
-      [88, 528],
-      [132, 548],
+    addGroup(
+      [
+        [226, 106, 3.5],
+        [269, 88, 3.4],
+        [317, 78, 3.5],
+        [368, 80, 3.4],
+        [419, 89, 3.5],
+        [466, 106, 3.4],
+        [508, 132, 3.5],
+        [543, 163, 3.4],
 
-      [190, 535],
-      [214, 558],
-      [190, 583],
+        [244, 149, 3.3],
+        [296, 130, 3.4],
+        [351, 124, 3.3],
+        [407, 132, 3.4],
+        [458, 150, 3.3],
+        [500, 180, 3.4],
 
-      [118, 576],
-      [128, 612],
-      [121, 646]
-    ];
-
-    for (const [x, y] of leftRoutePegs) {
-      addPeg(x, y);
-    }
+        [220, 198, 3.4],
+        [275, 181, 3.3],
+        [333, 171, 3.4],
+        [394, 178, 3.3],
+        [447, 198, 3.4],
+        [487, 225, 3.3]
+      ],
+      "ceilingScatter",
+      3.4,
+      3.8
+    );
 
     /*
-     * 風車下の寄り釘。
+     * 左側通常ルート。
+     *
+     * 外周と液晶左枠の間をジグザグに落下させます。
+     * 完全な左右二列にはせず、途中で外側・内側へ
+     * こぼれる空間を残します。
      */
-    const yoriPegs = [
-      /*
-       * 風車右側から道釘へ向かう主経路
-       */
-      [185, 642],
-      [215, 656],
-      [246, 670],
-      [278, 686],
+    addGroup(
+      [
+        [106, 245, 3.3],
+        [148, 262, 3.2],
 
-      /*
-       * 左下へこぼれる副経路
-       */
-      [145, 660],
-      [171, 681],
-      [198, 704],
+        [88, 287, 3.3],
+        [136, 309, 3.4],
 
-      /*
-       * 直線的な入賞を崩す寄り釘
-       */
-      [224, 690],
-      [258, 704]
-    ];
+        [104, 337, 3.2],
+        [151, 360, 3.4],
 
-    for (const [x, y] of yoriPegs) {
-      addPeg(x, y);
-    }
+        [91, 391, 3.3],
+        [142, 416, 3.2],
+
+        [102, 449, 3.3],
+        [151, 474, 3.4]
+      ],
+      "upperLeftScatter",
+      3.3,
+      3.7
+    );
+
+    /*
+     * ワープ入口周辺。
+     *
+     * ワープへ直接流れ込む漏斗にはせず、
+     * 外側落下・ワープ・風車上の3経路へ分けます。
+     */
+    addGroup(
+      [
+        [76, 487, 3.1],
+        [112, 488, 3.3],
+        [133, 510, 3.2],
+
+        [82, 542, 3.2],
+        [119, 548, 3.3],
+        [151, 533, 3.3],
+
+        [180, 548, 3.3],
+        [201, 570, 3.2],
+
+        [112, 574, 3.2],
+        [126, 599, 3.3]
+      ],
+      "warpNails",
+      3.2,
+      3.6
+    );
+
+    /*
+     * 風車周辺の寄り釘。
+     *
+     * 風車右側を通過した玉の一部だけを道釘へ送り、
+     * 左側または下側へのこぼしを残します。
+     */
+    addGroup(
+      [
+        [130, 638, 3.2],
+        [151, 651, 3.3],
+
+        [185, 644, 3.4],
+        [210, 657, 3.3],
+        [235, 673, 3.4],
+        [260, 691, 3.3],
+
+        [171, 681, 3.2],
+        [196, 698, 3.3],
+
+        [220, 695, 3.2],
+        [245, 711, 3.3]
+      ],
+      "yoriNails",
+      3.3,
+      3.7
+    );
+
+    /*
+     * 下段こぼし。
+     *
+     * 道釘へ乗らず下へ落ちる経路を確保します。
+     */
+    addGroup(
+      [
+        [112, 681, 3.2],
+        [140, 704, 3.3],
+        [169, 724, 3.2],
+        [198, 742, 3.3]
+      ],
+      "spillNails",
+      3.2,
+      3.6
+    );
 
     /*
      * 道釘。
-     * 左から中央のヘソ方向へ段階的に上がる配置です。
+     *
+     * 上下二列のレールにせず、途中に落下可能な
+     * 隙間を設けた短い右下がりの配列にします。
      */
-    const roadPegs = [
-      [218, 714],
-      [247, 721],
-      [276, 729],
-      [306, 738],
+    addGroup(
+      [
+        [214, 708, 3.2],
+        [239, 714, 3.2],
+        [265, 721, 3.3],
+        [291, 728, 3.2],
+        [316, 736, 3.3],
 
-      /*
-       * 上下を連続した二列にせず、
-       * 玉が盤面下へこぼれる空間を残します。
-       */
-      [236, 754],
-      [273, 762]
-    ];
-
-    for (const [x, y] of roadPegs) {
-      addPeg(x, y);
-    }
+        [228, 746, 3.1],
+        [257, 753, 3.2],
+        [286, 760, 3.1]
+      ],
+      "roadNails",
+      3.2,
+      3.6
+    );
 
     /*
-     * ジャンプ釘・命釘周辺。
-     * START_GATEの中心は空けます。
+     * ジャンプ釘と命釘。
+     *
+     * START判定は命釘より下の(360,811)へ移動済みです。
+     * 命釘間隔は20pxで、玉が必ず通過する幅にはしません。
      */
-    const startPegs = [
-      /*
-       * ジャンプ釘
-       */
-      [320, 750],
-      [400, 750],
+    addGroup(
+      [
+        [322, 749, 3.3],
+        [398, 750, 3.3],
 
-      /*
-       * ヘソ上の寄りを弱くする釘
-       */
-      [338, 774],
-      [382, 774],
+        [338, 771, 3.2],
+        [383, 773, 3.2],
 
-      /*
-       * 命釘。
-       * V5の44pxから24pxへ狭めます。
-       */
-      [348, 798],
-      [372, 798],
+        [350, 795, 3.0],
+        [370, 795, 3.0],
 
-      /*
-       * 入賞口の下側周辺
-       */
-      [340, 824],
-      [380, 824]
-    ];
-
-    for (const [x, y] of startPegs) {
-      addPeg(x, y);
-    }
+        [342, 826, 3.2],
+        [378, 826, 3.2]
+      ],
+      "startNails",
+      3.2,
+      3.7
+    );
 
     /*
-     * 右側は通常時の鏡像にせず、右打ち用の疎な通路にします。
+     * 右打ち側。
+     *
+     * 通常ルートの鏡像にはせず、右側役物へ落下する
+     * 疎な独立経路として残します。
      */
-    const rightRoutePegs = [
-      [575, 240],
-      [620, 275],
-      [565, 310],
-      [618, 350],
-      [570, 390],
-      [620, 430],
-      [574, 470],
-      [615, 510],
-      [560, 548],
+    addGroup(
+      [
+        [574, 242, 3.3],
+        [617, 276, 3.3],
+        [567, 314, 3.2],
+        [620, 352, 3.3],
+        [572, 394, 3.2],
+        [618, 434, 3.3],
+        [573, 475, 3.2],
+        [614, 513, 3.3],
+        [562, 549, 3.2],
 
-      [605, 585],
-      [572, 620],
-      [614, 655],
-      [570, 690],
-      [620, 728],
-      [580, 765]
-    ];
-
-    for (const [x, y] of rightRoutePegs) {
-      addPeg(x, y);
-    }
+        [605, 586, 3.3],
+        [574, 622, 3.2],
+        [614, 657, 3.3],
+        [572, 694, 3.2],
+        [619, 731, 3.3],
+        [581, 767, 3.2]
+      ],
+      "rightRoute",
+      3.25,
+      3.65
+    );
 
     /*
-     * 下部は格子状に埋めず、こぼれ玉がアウトへ落ちる
-     * 最低限の散らし釘だけにします。
+     * 下部散らし釘。
+     *
+     * 規則的なV字や格子にせず、OUT方向へ自然に
+     * 落下させる最低限の釘だけを配置します。
      */
-    const lowerPegs = [
-      [92, 720],
-      [132, 742],
-      [170, 770],
-      [210, 800],
-      [255, 835],
-      [300, 870],
+    addGroup(
+      [
+        [92, 720, 3.2],
+        [126, 744, 3.3],
+        [160, 773, 3.2],
+        [201, 804, 3.3],
+        [247, 838, 3.2],
+        [295, 871, 3.3],
 
-      [430, 865],
-      [480, 835],
-      [525, 805],
-      [570, 842],
-      [620, 885],
+        [426, 867, 3.2],
+        [475, 838, 3.3],
+        [523, 807, 3.2],
+        [568, 842, 3.3],
+        [617, 883, 3.2],
 
-      [145, 900],
-      [215, 930],
-      [290, 950],
-      [360, 965],
-      [435, 948],
-      [510, 925],
-      [585, 950]
-    ];
-
-    for (const [x, y] of lowerPegs) {
-      addPeg(x, y);
-    }
+        [145, 899, 3.2],
+        [216, 930, 3.3],
+        [289, 950, 3.2],
+        [359, 965, 3.3],
+        [434, 948, 3.2],
+        [509, 925, 3.3],
+        [584, 951, 3.2]
+      ],
+      "lowerScatter",
+      3.25,
+      3.65
+    );
 
     /*
-     * 左一般入賞口の周囲。
+     * 左一般入賞口周辺。
      */
-    const leftPocketPegs = [
-      [78, 800],
-      [96, 818],
-      [128, 818],
-      [148, 800]
-    ];
-
-    for (const [x, y] of leftPocketPegs) {
-      addPeg(x, y);
-    }
+    addGroup(
+      [
+        [78, 800, 3.1],
+        [96, 819, 3.2],
+        [128, 819, 3.2],
+        [148, 800, 3.1]
+      ],
+      "leftPocket",
+      3.15,
+      3.6
+    );
 
     /*
-     * 右側入賞口の周囲。
+     * 右一般入賞口周辺。
      */
-    const rightPocketPegs = [
-      [572, 800],
-      [592, 818],
-      [624, 818],
-      [644, 800]
-    ];
-
-    for (const [x, y] of rightPocketPegs) {
-      addPeg(x, y);
-    }
+    addGroup(
+      [
+        [572, 800, 3.1],
+        [592, 819, 3.2],
+        [624, 819, 3.2],
+        [644, 800, 3.1]
+      ],
+      "rightPocket",
+      3.15,
+      3.6
+    );
 
     return result;
   }
@@ -1241,7 +1443,7 @@
 
   function collideWindmill(ball, windmill) {
     const time =
-      performance.now() / 650;
+      performance.now() / 1100;
 
     const baseAngle =
       time * windmill.direction;
@@ -1285,14 +1487,10 @@
     );
 
     /*
-     * 風車が回転しているような横方向の力を加えます。
+     * 実機の風車はモーターで玉を加速させません。
+     * 接触判定だけを行い、速度の強制加算はしません。
      */
-    if (contacted) {
-      ball.vx +=
-        windmill.direction * 0.12;
-
-      ball.vy -= 0.04;
-    }
+    void contacted;
   }
 
   function processWarpGate(ball) {
@@ -2850,15 +3048,51 @@
   function drawPegs() {
     ctx.save();
 
+    const showNailDebug =
+      localStorage.getItem(
+        "pachinko-nail-debug"
+      ) === "1";
+
     for (const peg of pegs) {
+      const drawRadius =
+        peg.drawRadius ?? peg.radius;
+
+      const angle = peg.angle ?? 0;
+
+      ctx.save();
+      ctx.translate(peg.x, peg.y);
+      ctx.rotate(angle);
+
+      /*
+       * 釘の右下側の影。
+       */
+      ctx.beginPath();
+      ctx.ellipse(
+        1.2,
+        1.5,
+        drawRadius + 1.1,
+        drawRadius * 0.78 + 1,
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fillStyle =
+        "rgba(0, 8, 18, 0.45)";
+
+      ctx.fill();
+
+      /*
+       * 金属製の釘頭。
+       */
       const gradient =
         ctx.createRadialGradient(
-          peg.x - 2,
-          peg.y - 2,
-          1,
-          peg.x,
-          peg.y,
-          peg.radius + 2
+          -drawRadius * 0.38,
+          -drawRadius * 0.42,
+          0.4,
+          0,
+          0,
+          drawRadius + 1.2
         );
 
       gradient.addColorStop(
@@ -2867,29 +3101,110 @@
       );
 
       gradient.addColorStop(
-        0.5,
-        "#b4c5d6"
+        0.28,
+        "#edf5fb"
+      );
+
+      gradient.addColorStop(
+        0.58,
+        "#aab9c7"
+      );
+
+      gradient.addColorStop(
+        0.82,
+        "#647382"
       );
 
       gradient.addColorStop(
         1,
-        "#455464"
+        "#283541"
       );
 
       ctx.beginPath();
 
-      ctx.arc(
-        peg.x,
-        peg.y,
-        peg.radius,
+      ctx.ellipse(
+        0,
+        0,
+        drawRadius,
+        drawRadius * 0.72,
+        0,
         0,
         Math.PI * 2
       );
 
       ctx.fillStyle = gradient;
       ctx.fill();
+
+      ctx.strokeStyle =
+        "rgba(235, 249, 255, 0.82)";
+
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+
+      /*
+       * 釘頭のハイライト。
+       */
+      ctx.beginPath();
+
+      ctx.ellipse(
+        -drawRadius * 0.3,
+        -drawRadius * 0.25,
+        Math.max(0.7, drawRadius * 0.22),
+        Math.max(0.45, drawRadius * 0.12),
+        0,
+        0,
+        Math.PI * 2
+      );
+
+      ctx.fillStyle =
+        "rgba(255, 255, 255, 0.9)";
+
+      ctx.fill();
+
+      ctx.restore();
+
+      /*
+       * デバッグ時だけ物理衝突半径を表示します。
+       */
+      if (showNailDebug) {
+        ctx.beginPath();
+
+        ctx.arc(
+          peg.x,
+          peg.y,
+          peg.radius,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.strokeStyle =
+          peg.collision === false
+            ? "rgba(255, 190, 80, 0.8)"
+            : "rgba(80, 255, 180, 0.78)";
+
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle =
+          "rgba(225, 250, 255, 0.9)";
+
+        ctx.font =
+          "8px monospace";
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+
+        ctx.fillText(
+          peg.group || "peg",
+          peg.x + 5,
+          peg.y - 4
+        );
+      }
     }
 
+    /*
+     * 外周、液晶枠、ステージのガイド線。
+     */
     ctx.strokeStyle = "#bdcddd";
     ctx.lineWidth = 5;
     ctx.lineCap = "round";
@@ -2961,7 +3276,7 @@
 
   function drawWindmills() {
     const time =
-      performance.now() / 650;
+      performance.now() / 1100;
 
     ctx.save();
 
