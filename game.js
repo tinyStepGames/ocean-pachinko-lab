@@ -55,38 +55,46 @@
   const H = canvas.height;
 
   /*
-   * 発射数とSTART率の物理計測。
-   * パネルをクリックするとリセットします。
+   * PHYSICS_TEST_MODE_V5_5_A_20260814
+   * AUTO_LAUNCH_DEBUG_V5_5_A2_20260814
+   * TEST_POCKET_FIX_V5_5_A2_1_20260814
+   *
+   * 発射数と物理START入賞数を直接計測します。
+   * TEST ONでは抽選、保留追加、賞球追加を行いません。
+   *
+   * AUTOはTEST ONの場合だけ動作します。
+   * 物理速度は変更せず、発射間隔だけを変更します。
    */
   const physicsStats = {
     launched: 0,
-    baselineSpins: 0
+    startEntries: 0,
+    leftPocketEntries: 0,
+    rightPocketEntries: 0,
+    testMode: true,
+    generation: 1,
+    startLaunches: [],
+
+    autoLaunch: false,
+    autoSpeedIndex: 0,
+    autoIntervals: [500, 200, 100],
+    autoSpeedLabels: [
+      "通常",
+      "高速",
+      "TURBO"
+    ],
+    autoMaxLiveBalls: 80
   };
-
-  function readPhysicsSpinCount() {
-    const text =
-      totalSpinDisplay && totalSpinDisplay.textContent
-        ? totalSpinDisplay.textContent
-        : "0";
-
-    const values = String(text).match(/[0-9]+/g);
-
-    if (!values) {
-      return 0;
-    }
-
-    return Number(values.join("")) || 0;
-  }
-
-  physicsStats.baselineSpins =
-    readPhysicsSpinCount();
 
   const physicsStatsPanel =
     document.createElement("div");
 
   physicsStatsPanel.id = "physicsStatsPanel";
+
   physicsStatsPanel.title =
-    "クリックで物理計測値をリセット";
+    "左クリック: 計測リセット / " +
+    "右クリック: TEST切替 / " +
+    "Shift+左: AUTO切替 / " +
+    "Shift+右: 速度切替";
 
   Object.assign(
     physicsStatsPanel.style,
@@ -95,22 +103,22 @@
       right: "12px",
       bottom: "12px",
       zIndex: "99999",
-      minWidth: "190px",
+      minWidth: "230px",
       padding: "10px 12px",
-      border:
-        "1px solid rgba(120, 220, 255, 0.8)",
+      border: "1px solid rgba(100,220,255,0.85)",
       borderRadius: "8px",
-      background:
-        "rgba(0, 18, 38, 0.88)",
-      color: "#e8fbff",
-      fontFamily: "monospace",
-      fontSize: "13px",
+      background: "rgba(4,12,24,0.92)",
+      color: "#eafcff",
+      fontFamily:
+        "ui-monospace, SFMono-Regular, " +
+        "Consolas, monospace",
+      fontSize: "12px",
       lineHeight: "1.55",
       whiteSpace: "pre-line",
       cursor: "pointer",
       userSelect: "none",
       boxShadow:
-        "0 3px 14px rgba(0, 0, 0, 0.45)"
+        "0 0 14px rgba(30,180,255,0.24)"
     }
   );
 
@@ -118,45 +126,239 @@
     physicsStatsPanel
   );
 
-  function updatePhysicsStatsPanel() {
-    const currentSpins =
-      readPhysicsSpinCount();
+  function resetPhysicsStats() {
+    physicsStats.generation += 1;
+    physicsStats.launched = 0;
+    physicsStats.startEntries = 0;
+    physicsStats.leftPocketEntries = 0;
+    physicsStats.rightPocketEntries = 0;
+    physicsStats.startLaunches = [];
 
-    const started = Math.max(
-      0,
-      currentSpins -
-        physicsStats.baselineSpins
+    updatePhysicsStatsPanel();
+  }
+
+  function stopPhysicsAutoLaunch() {
+    physicsStats.autoLaunch = false;
+    updatePhysicsStatsPanel();
+  }
+
+  function togglePhysicsAutoLaunch() {
+    if (!physicsStats.testMode) {
+      physicsStats.autoLaunch = false;
+      updatePhysicsStatsPanel();
+      return;
+    }
+
+    physicsStats.autoLaunch =
+      !physicsStats.autoLaunch;
+
+    /*
+     * AUTO開始時、前回の発射待機時間を
+     * 引き継がないようにします。
+     */
+    if (
+      physicsStats.autoLaunch &&
+      typeof state !== "undefined"
+    ) {
+      state.lastLaunchTime = 0;
+    }
+
+    updatePhysicsStatsPanel();
+  }
+
+  function cyclePhysicsAutoSpeed() {
+    physicsStats.autoSpeedIndex =
+      (
+        physicsStats.autoSpeedIndex + 1
+      ) %
+      physicsStats.autoIntervals.length;
+
+    if (
+      typeof state !== "undefined"
+    ) {
+      state.lastLaunchTime = 0;
+    }
+
+    updatePhysicsStatsPanel();
+  }
+
+  function getPhysicsAutoInterval() {
+    return physicsStats.autoIntervals[
+      physicsStats.autoSpeedIndex
+    ];
+  }
+
+  function recordPhysicsStart(ball) {
+    if (
+      !ball ||
+      ball.physicsStatsGeneration !==
+        physicsStats.generation
+    ) {
+      return;
+    }
+
+    physicsStats.startEntries += 1;
+
+    physicsStats.startLaunches.push(
+      ball.physicsLaunchNumber
     );
 
-    const rate =
-      physicsStats.launched > 0
-        ? started /
-          physicsStats.launched *
+    if (physicsStats.startLaunches.length > 1000) {
+      physicsStats.startLaunches =
+        physicsStats.startLaunches.slice(-1000);
+    }
+
+    updatePhysicsStatsPanel();
+  }
+
+  function updatePhysicsStatsPanel() {
+    const launched =
+      physicsStats.launched;
+
+    const started =
+      physicsStats.startEntries;
+
+    const overallRate =
+      launched > 0
+        ? started / launched * 100
+        : 0;
+
+    const recentDenominator =
+      Math.min(100, launched);
+
+    const recentStartLine =
+      Math.max(0, launched - 100);
+
+    const recentStarts =
+      physicsStats.startLaunches.filter(
+        launchNumber =>
+          launchNumber > recentStartLine &&
+          launchNumber <= launched
+      ).length;
+
+    const recentRate =
+      recentDenominator > 0
+        ? recentStarts /
+          recentDenominator *
           100
         : 0;
 
+    const autoInterval =
+      getPhysicsAutoInterval();
+
+    const autoLabel =
+      physicsStats.autoSpeedLabels[
+        physicsStats.autoSpeedIndex
+      ];
+
+    physicsStatsPanel.style.borderColor =
+      physicsStats.autoLaunch
+        ? "rgba(255,100,210,0.95)"
+        : physicsStats.testMode
+          ? "rgba(80,255,170,0.90)"
+          : "rgba(255,190,70,0.90)";
+
     physicsStatsPanel.textContent =
-      "物理計測 V5.3d\\n" +
+      "物理計測 V5.5-A2\\n" +
+      (
+        physicsStats.testMode
+          ? "TEST: ON（抽選停止）"
+          : "TEST: OFF（通常抽選）"
+      ) +
+      "\n" +
+      (
+        physicsStats.autoLaunch
+          ? "AUTO: ON"
+          : "AUTO: OFF"
+      ) +
+      "\n" +
+      "速度: " +
+      autoLabel +
+      " (" +
+      autoInterval +
+      "ms)\\n" +
       "発射数: " +
-      physicsStats.launched +
-      "\\n" +
-      "回転開始: " +
+      launched +
+      "\n" +
+      "物理START: " +
       started +
-      "\\n" +
-      "START率: " +
-      rate.toFixed(2) +
+      "\n" +
+      "左右入賞: 左 " +
+      physicsStats.leftPocketEntries +
+      " / 右 " +
+      physicsStats.rightPocketEntries +
+      "\n" +
+      "全体率: " +
+      overallRate.toFixed(2) +
       "%\\n" +
-      "クリックでリセット";
+      "直近100玉: " +
+      recentStarts +
+      " / " +
+      recentDenominator +
+      " (" +
+      recentRate.toFixed(2) +
+      "%)\\n" +
+      "左: リセット / 右: TEST\\n" +
+      "Shift+左: AUTO / Shift+右: 速度";
   }
 
   physicsStatsPanel.addEventListener(
     "click",
-    () => {
-      physicsStats.launched = 0;
-      physicsStats.baselineSpins =
-        readPhysicsSpinCount();
+    event => {
+      event.preventDefault();
+      event.stopPropagation();
 
-      updatePhysicsStatsPanel();
+      if (event.shiftKey) {
+        togglePhysicsAutoLaunch();
+        return;
+      }
+
+      resetPhysicsStats();
+    }
+  );
+
+  physicsStatsPanel.addEventListener(
+    "contextmenu",
+    event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (event.shiftKey) {
+        cyclePhysicsAutoSpeed();
+        return;
+      }
+
+      physicsStats.testMode =
+        !physicsStats.testMode;
+
+      /*
+       * TEST OFFではAUTOを必ず停止します。
+       */
+      if (!physicsStats.testMode) {
+        physicsStats.autoLaunch = false;
+      }
+
+      /*
+       * モード切替前の飛行中の玉を
+       * 新しい計測へ混入させません。
+       */
+      resetPhysicsStats();
+    }
+  );
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        stopPhysicsAutoLaunch();
+
+        if (
+          typeof setLaunchHeld ===
+          "function"
+        ) {
+          setLaunchHeld(false);
+        }
+      }
     }
   );
 
@@ -469,6 +671,10 @@
         (Math.random() - 0.5) * 2.4;
 
       physicsStats.launched += 1;
+      this.physicsLaunchNumber =
+        physicsStats.launched;
+      this.physicsStatsGeneration =
+        physicsStats.generation;
 
       // 発射レール内での進行度（0～1）
       this.launchProgress = 0;
@@ -666,11 +872,18 @@
         this.alive = false;
 
         /*
-         * ヘソ賞球の簡易再現。
+         * 物理START入賞を直接記録します。
          */
-        state.balls += 1;
+        recordPhysicsStart(this);
 
-        registerStartEntry();
+        /*
+         * TEST ONでは賞球、保留追加、
+         * 抽選、BINGO/RUSH遷移を実行しません。
+         */
+        if (!physicsStats.testMode) {
+          state.balls += 1;
+          registerStartEntry();
+        }
         return;
       }
 
@@ -1547,6 +1760,25 @@
       ) {
         ball.alive = false;
 
+        if (physicsStats.testMode) {
+          if (pocket.x < W / 2) {
+            physicsStats.leftPocketEntries += 1;
+          }
+          else {
+            physicsStats.rightPocketEntries += 1;
+          }
+
+          updatePhysicsStatsPanel();
+
+          log(
+            "TEST 一般入賞: " +
+            pocket.label +
+            "（賞球なし）"
+          );
+
+          return true;
+        }
+
         state.balls +=
           pocket.award;
 
@@ -1563,38 +1795,98 @@
   }
 
   function launchBall(timestamp) {
+    const autoLaunchActive =
+      physicsStats.testMode &&
+      physicsStats.autoLaunch;
+
     if (
-      !state.launchHeld ||
+      (
+        !state.launchHeld &&
+        !autoLaunchActive
+      ) ||
       state.mode !== "normal"
     ) {
       return;
     }
 
-    if (state.balls <= 0) {
-      state.launchHeld = false;
-
-      log("持ち玉がありません。");
+    /*
+     * 非表示タブではAUTO発射しません。
+     */
+    if (
+      autoLaunchActive &&
+      document.hidden
+    ) {
+      physicsStats.autoLaunch = false;
+      updatePhysicsStatsPanel();
       return;
     }
 
+    /*
+     * AUTO時は生存玉数を制限します。
+     * 上限に達した場合は削除せず、次の発射を待ちます。
+     */
+    if (
+      autoLaunchActive &&
+      state.physicalBalls.length >=
+        physicsStats.autoMaxLiveBalls
+    ) {
+      return;
+    }
+
+    /*
+     * TEST ONでは計測用の玉なので
+     * 持ち玉を消費しません。
+     */
+    if (
+      !physicsStats.testMode &&
+      state.balls <= 0
+    ) {
+      state.launchHeld = false;
+      physicsStats.autoLaunch = false;
+
+      log("持ち玉がありません。");
+      updatePhysicsStatsPanel();
+      return;
+    }
+
+    const launchInterval =
+      autoLaunchActive
+        ? getPhysicsAutoInterval()
+        : config.launchInterval;
+
     if (
       timestamp - state.lastLaunchTime <
-      config.launchInterval
+      launchInterval
     ) {
       return;
     }
 
     state.lastLaunchTime = timestamp;
-    state.balls -= 1;
+
+    if (!physicsStats.testMode) {
+      state.balls -= 1;
+    }
 
     const power =
       Number(powerSlider.value) / 100;
 
     state.physicalBalls.push(
-      new PachinkoBall(76, 995, 0, 0, true, power)
+      new PachinkoBall(
+        76,
+        995,
+        0,
+        0,
+        true,
+        power
+      )
     );
 
+    /*
+     * 手動発射では従来互換の安全上限を維持します。
+     * AUTOでは80個で発射待機するため通常到達しません。
+     */
     if (
+      !autoLaunchActive &&
       state.physicalBalls.length > 120
     ) {
       state.physicalBalls.shift();
